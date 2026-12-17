@@ -27,9 +27,14 @@ Especificações em `docs/specs/`. **Nenhum código sem SPEC; nenhum critério s
 4. Implemente o mínimo para passar. Rode `npm test` inteiro.
 5. Mostre o diff e explique as decisões em português.
 
+## Convenções do grupo
+- Mensagem de erro diz o que aconteceu e o que fazer, citando o dado (skill `mensagem-de-erro`). O teste confere a mensagem, não só o status.
+- Regra de negócio nova é uma função pura em `src/reservas.js`; `src/app.js` só traduz a rota.
+
 ## Nunca faça
 - Alterar ou apagar um teste para ele passar. Se o teste parece errado, pare e pergunte.
 - Instalar dependência sem pedir.
 - Gravar segredo, senha ou chave em arquivo. Use variável de ambiente.
 - Mexer em `.github/` ou `.claude/settings.json` sem pedir.
 - Implementar o que está em "Fora de escopo" na SPEC.
+- Dizer que um portão (hook, CI, teste) está ligado sem provocar uma falha e ver ele bloquear. (Lab 1: o pre-commit não era executável e o commit passou sem portão.)
