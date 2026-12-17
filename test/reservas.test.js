@@ -156,6 +156,18 @@ test('SPEC-002 CA-6: já cancelada é verificada antes de já começou', () => {
   assert.match(r.erro, /já está cancelada/);
 });
 
+test('SPEC-002 CA-3: outra pessoa recebe 403 mesmo se a reserva já estiver cancelada (403 antes de 409)', () => {
+  const cancelada = { ...existente()[0], situacao: 'cancelada' };
+  const r = cancelarReserva([cancelada], '1', { responsavel: 'prof.bruno' }, AGORA_SPEC2);
+  assert.equal(r.status, 403);
+  assert.match(r.erro, /prof\.ana/);
+});
+
+test('SPEC-002 CA-3: outra pessoa recebe 403 mesmo se a reserva já tiver começado (403 antes de 409)', () => {
+  const r = cancelarReserva(reservasDaAna(), '1', { responsavel: 'prof.bruno' }, new Date('2026-12-01T15:00:00-03:00'));
+  assert.equal(r.status, 403);
+});
+
 test('SPEC-002 CA-1: dona cancela antes de começar e recebe 200 com situacao cancelada, sem alterar o array', () => {
   const reservas = reservasDaAna();
   const r = cancelarReserva(reservas, '1', { responsavel: 'prof.ana' }, AGORA_SPEC2);

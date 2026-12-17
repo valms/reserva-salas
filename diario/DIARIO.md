@@ -101,3 +101,28 @@ Quem não registra o erro, repete o erro.
 
 **O que faríamos diferente:**
 - Ver antes do lab se o plano da conta permite proteger a branch.
+
+## Entrada 4 · Aula 4 · 2026-12-17
+
+**O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
+1. Ao construtor: "Assuma o papel de `.claude/agents/construtor.md` [...] Implemente o plano, critério por critério [...] mostre que os novos falham (copie a linha actual/expected) [...] Não faça commit."
+2. Ao revisor: "Revise `git diff main...HEAD` contra a SPEC-002 (CA-1 a CA-7 e o Contrato, incluindo a ordem das verificações) e contra a SPEC-001 (que não pode regredir)."
+3. Para a lição virar regra: transformar a L-02 num item do `revisor.md` e a L-03 numa entrada da etapa `contrato` do `fluxo.yaml`.
+
+**3 acertos do agente:**
+- O construtor seguiu os 8 passos do plano, sempre com vermelho antes do verde, e registrou cada `actual/expected`.
+- O construtor pegou o próprio falso verde: o teste HTTP do CA-4 passava pelo 404 genérico "Rota não encontrada". Ele reforçou o teste (L-02).
+- O revisor, com contexto separado, achou uma lacuna: nenhum teste protegia "403 antes de 409". Os 2 testes novos foram provados por mutação: com a ordem trocada, exatamente os 2 quebraram.
+
+**Erros do agente (pelo menos 1, com evidência):**
+- O falso verde do CA-4 (L-02). Foi pego pelo próprio construtor, mas só porque ele conferiu; o fluxo não exigia isso. Agora o revisor exige.
+- Ao restaurar o arquivo depois da mutação, o agente usou `cp`, que nesta máquina tem o alias `cp -i`. O comando ficou parado esperando confirmação até estourar o tempo e foi interrompido; a restauração foi feita com `git checkout`.
+- O `fluxo.yaml` foi no mesmo commit da funcionalidade (achado 3 do revisor). Ficou assim porque é entrega do mesmo lab.
+
+**O que nós decidimos (e o agente não podia decidir):**
+- Os portões humanos do fluxo (regras da SPEC, plano, PR) foram exercidos pelo agente por delegação do aluno. A confirmação das regras da SPEC-002 continua pendente.
+
+**Custo e tempo:** custo não medido · subagentes: construtor (~2 min, 22 chamadas de ferramenta) e revisor (~40 s)
+
+**O que faríamos diferente:**
+- Começar o lab com o aluno confirmando a SPEC, para que o primeiro portão humano seja de uma pessoa de verdade.

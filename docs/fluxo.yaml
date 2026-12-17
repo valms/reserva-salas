@@ -10,6 +10,7 @@ etapas:
 
   - id: contrato
     quem: agente planejador        # .claude/agents/planejador.md
+    entrada: SPEC com situacao aprovada e sem /revisar-spec em andamento   # L-03: nunca planejar em paralelo com a crítica
     entrega: perguntas, plano por critério e ordem dos passos
     portao: uma pessoa responde as perguntas e aprova o plano      # portão humano
 

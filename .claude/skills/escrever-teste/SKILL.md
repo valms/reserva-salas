@@ -6,7 +6,7 @@ description: Como escrever testes neste projeto (node:test, um teste por critér
 
 ## Regras
 - Use `node:test` e `node:assert/strict`. Nada de Jest ou outra biblioteca.
-- Um teste por critério de aceite. O nome começa pelo critério: `test('CA-2: horário sobreposto devolve 409', …)`.
+- Um teste por critério de aceite. O nome começa pelo critério: `test('CA-2: horário sobreposto devolve 409', …)`. Critério de outra SPEC que não a SPEC-001 leva o número dela: `test('SPEC-002 CA-3: …', …)`.
 - Regra de negócio se testa direto em `src/reservas.js`, sem subir servidor. Rota HTTP se testa em `test/app.test.js`.
 - Nunca use o relógio real: passe `agora` como parâmetro (ex.: `new Date('2026-12-01T08:00:00-03:00')`).
 - Teste o caso de borda junto: horário encostado (16h–18h depois de 14h–16h) não é conflito.
