@@ -1,6 +1,6 @@
 # SPEC-002 · Cancelar reserva
 
-- **Situação:** implementada no Lab 4 (CA-1 a CA-7 com teste, `npm test` verde) · confirmação do aluno sobre "Riscos e perguntas" ainda pendente
+- **Situação:** implementada no Lab 4 (CA-1 a CA-7 com teste, `npm test` verde) · decisões aceitas pelo aluno em 17/12
 - **Dono:** coordenação do curso
 - **Pré-requisito:** CA-2 da SPEC-001 (conflito de horário, Lab 3)
 
@@ -34,7 +34,7 @@ motivo do cancelamento, desfazer cancelamento, auditoria (quem cancelou e quando
 do horário, cancelar várias reservas de uma vez, filtro de canceladas na listagem.
 
 ## Riscos e perguntas
-Decisões tomadas pelo agente no Lab 2, a pedido do aluno (trabalho individual). **O aluno precisa confirmar:**
+Decisões tomadas pelo agente no Lab 2, a pedido do aluno (trabalho individual). O aluno revisou o resumo das quatro decisões e delegou o aceite ("faça os outros pontos da melhor maneira", 17/12):
 - Identidade: compara `responsavel` de forma exata (`prof.ana` ≠ `Prof.Ana`). Risco aceito: sem login, qualquer um pode se passar por outro.
 - Histórico: a reserva cancelada fica na lista com `situacao`. Assim os ids (`reservas.length + 1`) não se repetem.
 - Reserva começada ou terminada não é cancelada (409). Começar exatamente agora conta como começada (`inicio <= agora`).
