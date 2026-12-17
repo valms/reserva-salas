@@ -1,6 +1,6 @@
 # SPEC-002 · Cancelar reserva
 
-- **Situação:** aprovada pelo agente, com confirmação do aluno pendente · implementação no Lab 4
+- **Situação:** implementada no Lab 4 (CA-1 a CA-7 com teste, `npm test` verde) · confirmação do aluno sobre "Riscos e perguntas" ainda pendente
 - **Dono:** coordenação do curso
 - **Pré-requisito:** CA-2 da SPEC-001 (conflito de horário, Lab 3)
 

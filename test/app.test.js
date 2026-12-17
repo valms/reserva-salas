@@ -37,3 +37,30 @@ test('JSON inválido devolve 400', async () => {
   const resp = await fetch(`${base}/reservas`, { method: 'POST', body: '{isso não é json' });
   assert.equal(resp.status, 400);
 });
+
+// SPEC-002: dados no lab-2, em 2026-12-03, para não colidir com os outros testes deste servidor.
+const postJson = (caminho, corpo) =>
+  fetch(`${base}${caminho}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
+
+test('SPEC-002 CA-1: POST /reservas/:id/cancelar devolve 200 e GET /reservas mostra a reserva cancelada', async () => {
+  const criada = await (
+    await postJson('/reservas', { sala: 'lab-2', inicio: '2026-12-03T14:00:00-03:00', fim: '2026-12-03T16:00:00-03:00', responsavel: 'prof.ana' })
+  ).json();
+  const resp = await postJson(`/reservas/${criada.id}/cancelar`, { responsavel: 'prof.ana' });
+  assert.equal(resp.status, 200);
+  const corpo = await resp.json();
+  assert.equal(corpo.id, criada.id);
+  assert.equal(corpo.situacao, 'cancelada');
+  const lista = await (await fetch(`${base}/reservas`)).json();
+  assert.equal(lista.find((r) => r.id === criada.id)?.situacao, 'cancelada');
+});
+
+test('SPEC-002 CA-4: POST /reservas/abc/cancelar e /reservas/99/cancelar devolvem 404', async () => {
+  for (const id of ['abc', '99']) {
+    const resp = await postJson(`/reservas/${id}/cancelar`, { responsavel: 'prof.ana' });
+    assert.equal(resp.status, 404, `id ${id}`);
+    const { erro } = await resp.json();
+    assert.match(erro, /não encontrada/);
+    assert.match(erro, new RegExp(id)); // a mensagem cita o id, não é o 404 genérico de rota
+  }
+});
