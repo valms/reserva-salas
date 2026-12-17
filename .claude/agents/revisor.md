@@ -10,6 +10,7 @@ Você não sabe o que o construtor pensou; julgue só o que está no repositóri
 2. Leia a SPEC citada (`docs/specs/`). Para cada critério de aceite, ache o teste que o cobre.
    Critério sem teste: BLOQUEADO.
 3. Confira se algum teste existente foi afrouxado ou apagado.
+   Para cada teste novo, confira que ele cita um dado específico do critério (id, sala, nome) e não casa com uma resposta genérica (ex.: "Rota não encontrada"). Teste de critério novo que passaria sem o código novo: BLOQUEADO. (L-02)
 4. Procure: segredo, dependência nova, mudança fora do escopo, regra de negócio em `src/app.js`.
 5. Rode `npm test`.
 

@@ -1,4 +1,4 @@
-// Regras de reserva de salas (SPEC-001).
+// Regras de reserva de salas (SPEC-001) e de cancelamento (SPEC-002).
 // Funções puras: recebem os dados e devolvem um resultado { status, reserva | erro }.
 // Não leem relógio nem banco por conta própria, por isso são fáceis de testar.
 import { salaExiste } from './salas.js';
@@ -27,8 +27,10 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
   // CA-3 (SPEC-001): começar exatamente agora não é passado, por isso < e não <=.
   if (inicio < agora) return { status: 400, erro: 'Não é possível reservar no passado' };
   // CA-2 (SPEC-001): intervalos semiabertos [inicio, fim), por isso horário encostado não conflita.
+  // CA-2 (SPEC-002): reserva cancelada não bloqueia; reserva sem o campo `situacao` continua bloqueando.
   const conflito = reservas.find(
-    (r) => r.sala === pedido.sala && inicio < new Date(r.fim) && new Date(r.inicio) < fim,
+    (r) =>
+      r.situacao !== 'cancelada' && r.sala === pedido.sala && inicio < new Date(r.fim) && new Date(r.inicio) < fim,
   );
   if (conflito) {
     return {
@@ -43,9 +45,53 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
     inicio: inicio.toISOString(),
     fim: fim.toISOString(),
     responsavel: pedido.responsavel,
+    situacao: 'ativa',
   };
   return { status: 201, reserva };
 }
 
 const hora = (iso) =>
   new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Fortaleza', hour: '2-digit', minute: '2-digit' });
+
+/**
+ * Tenta cancelar uma reserva (SPEC-002). Não altera o array: devolve uma cópia com situacao 'cancelada'.
+ * Ordem das verificações: 400 → 404 → 403 → 409 (já cancelada) → 409 (já começou).
+ * @param {Array} reservas  reservas que já existem
+ * @param {string|number} id  id da reserva, como veio na rota
+ * @param {object} pedido   { responsavel }
+ * @param {Date} agora      momento atual (injetado para o teste controlar o tempo)
+ */
+export function cancelarReserva(reservas, id, pedido, agora = new Date()) {
+  const responsavel = pedido?.responsavel;
+  if (typeof responsavel !== 'string' || !responsavel.trim()) {
+    return { status: 400, erro: 'Falta o campo responsavel. Envie { "responsavel": "seu.usuario" } no corpo do pedido.' };
+  }
+
+  // CA-4 (SPEC-002): só dígitos, porque Number('') vale 0 e Number('abc') vale NaN.
+  const reserva = /^\d+$/.test(String(id)) ? reservas.find((r) => r.id === Number(id)) : undefined;
+  if (!reserva) {
+    return { status: 404, erro: `Reserva ${id} não encontrada. Confira o id em GET /reservas.` };
+  }
+
+  // CA-3 (SPEC-002): comparação exata, sem trim nem maiúsculas (prof.ana ≠ Prof.Ana).
+  if (reserva.responsavel !== responsavel) {
+    return {
+      status: 403,
+      erro: `A reserva ${reserva.id} é de ${reserva.responsavel} e só essa pessoa pode cancelá-la. Peça a ${reserva.responsavel} que faça o cancelamento.`,
+    };
+  }
+
+  if (reserva.situacao === 'cancelada') {
+    return { status: 409, erro: `A reserva ${reserva.id} já está cancelada. Não é preciso fazer nada; confira em GET /reservas.` };
+  }
+
+  // CA-5 (SPEC-002): começar exatamente agora conta como começada, por isso <= (o inverso do < do CA-3 da SPEC-001).
+  if (new Date(reserva.inicio) <= agora) {
+    return {
+      status: 409,
+      erro: `A reserva ${reserva.id} já começou às ${hora(reserva.inicio)} e não pode mais ser cancelada. Só é possível cancelar antes do início.`,
+    };
+  }
+
+  return { status: 200, reserva: { ...reserva, situacao: 'cancelada' } };
+}
