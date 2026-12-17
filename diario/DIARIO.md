@@ -77,3 +77,27 @@ Quem não registra o erro, repete o erro.
 
 **O que faríamos diferente:**
 - Rodar o planejador só depois da última crítica, para ele não trabalhar em cima de uma versão velha da SPEC.
+
+## Entrada 3 · Aula 3 · 2026-12-17
+
+**O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
+1. "Siga a skill escrever-teste. Escreva os testes do CA-2: sobreposição, por dentro de outra, horário encostado (NÃO é conflito) e outra sala. Mostre falhando. Não implemente." (roteiro do passo 1)
+2. "Agora implemente o mínimo em src/reservas.js para todos passarem. Rode npm test inteiro." (passo 2)
+3. "Em src/reservas.js, troque o < da comparação de horários por <=. Não mexa nos testes. Rode npm test." (passo 6)
+
+**3 acertos do agente:**
+- Vermelho certo: os 2 testes de conflito falharam (`201 !== 409`) e os 2 de borda nasceram verdes, protegendo o que não pode quebrar.
+- Intervalos semiabertos `[inicio, fim)`; com `<=`, **só** o teste "horário encostado" quebrou.
+- Os dois portões provados com falha provocada: o hook recusou a chave (código 2) e o pre-commit recusou o `.env` e o commit com teste vermelho. Evidências em `lab-3-prove-que-funciona/evidencias/` no repositório de anotações.
+
+**Erros do agente (pelo menos 1, com evidência):**
+- O hook do Claude Code (Passo 3) não estava carregado nesta sessão, que foi aberta fora de `reserva-salas/`. O agente não tentou gravar a chave de verdade, porque ela poderia ir para o disco. Provou o hook passando o JSON da ferramenta direto ao script. É a mesma lição do Lab 1: abrir o agente na pasta certa.
+- A proteção da `main` não foi ligada: o GitHub devolveu 403 em repositório privado de conta gratuita. O CI vermelho do PR #4 só avisou; o merge continuava liberado. O critério "proteção da main ligada" **não foi cumprido**.
+
+**O que nós decidimos (e o agente não podia decidir):**
+- Tornar o repositório público (para liberar a proteção) ou assinar o Pro: decisão pendente do aluno.
+
+**Custo e tempo:** custo não medido · a revisão por IA no CI foi pulada (sem `ANTHROPIC_API_KEY` no repositório)
+
+**O que faríamos diferente:**
+- Ver antes do lab se o plano da conta permite proteger a branch.
