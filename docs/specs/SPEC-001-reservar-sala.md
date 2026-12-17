@@ -17,6 +17,9 @@ Professores (fazem a reserva) e secretaria (consulta a agenda). Cerca de 80 prof
   Outra sala no mesmo horário **não** é conflito.
 - **CA-3** · Dado o horário atual, quando peço uma reserva que começa no passado, então recebo 400.
 
+## Mudanças vindas de outras SPECs
+- SPEC-002: toda reserva nasce com `situacao: "ativa"`, e o conflito (CA-2) ignora as reservas canceladas.
+
 ## Fora de escopo
 Cancelamento (SPEC-002), reserva recorrente, aprovação, notificação por e-mail, login.
 

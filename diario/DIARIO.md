@@ -52,3 +52,28 @@ Quem não registra o erro, repete o erro.
 
 **O que faríamos diferente:**
 - Conferir que cada portão realmente dispara (provocar uma falha) antes de confiar nele.
+
+## Entrada 2 · Aula 2 · 2026-12-17
+
+**O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
+1. Ao crítico: "Execute o comando descrito em `.claude/commands/revisar-spec.md` com $ARGUMENTS = `docs/specs/SPEC-002-cancelar-reserva.md`. Somente leitura."
+2. Ao crítico, segunda rodada: "[...] Destaque só o que ainda BLOQUEIA a implementação."
+3. Ao planejador: "Assuma o papel de `.claude/agents/planejador.md` [...] Planeje assumindo que o CA-2 da SPEC-001 já existe e diga como o conflito deve ignorar canceladas."
+
+**3 acertos do agente:**
+- A crítica achou um falso verde: o CA-2 da SPEC-002 passaria sem nenhum código, porque o conflito ainda não existe. Por isso o critério ganhou o lado "ativa → 409".
+- O planejador achou que `Number('')` vale 0, e por isso o id é validado com `/^\d+$/`.
+- O planejador sugeriu filtrar `situacao !== 'cancelada'` em vez de `=== 'ativa'`, para que reservas sem o campo continuem bloqueando.
+
+**Erros do agente (pelo menos 1, com evidência):**
+- O Passo 1 pede "SPEC sem IA", mas o rascunho foi escrito pelo agente, porque o aluno delegou o lab inteiro. O exercício de escrever sem IA não aconteceu.
+- O planejador rodou em paralelo com a segunda crítica e trabalhou numa versão velha da SPEC: propôs "sem trim" para `responsavel`, e a SPEC final decidiu o contrário. A diferença está registrada no topo de `docs/planos/SPEC-002-plano.md`.
+
+**O que nós decidimos (e o agente não podia decidir):**
+- As regras de negócio (identidade exata, histórico, 409 para reserva começada, 403 em vez de 404) foram **decididas pelo agente** e marcadas na SPEC como "confirmação do aluno pendente". Esse portão humano continua aberto.
+- Não houve troca entre grupos (trabalho individual).
+
+**Custo e tempo:** custo não medido · nota da SPEC: 6/10 → 7/10 (crítica nas rodadas 1 e 2, em `docs/revisoes/`)
+
+**O que faríamos diferente:**
+- Rodar o planejador só depois da última crítica, para ele não trabalhar em cima de uma versão velha da SPEC.
