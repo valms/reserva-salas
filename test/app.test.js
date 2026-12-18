@@ -84,3 +84,18 @@ test('CA-4: GET /reservas?sala=lab-9 devolve 404 citando a sala', async () => {
   assert.equal(resp.status, 404);
   assert.match((await resp.json()).erro, /lab-9/);
 });
+
+// Desafio fácil da aula 3: o 409 do CA-2 de ponta a ponta, pela API.
+test('CA-2: POST /reservas em horário ocupado devolve 409 pela API', async () => {
+  const primeira = await postJson('/reservas', { sala: 'lab-2', inicio: '2026-12-05T14:00:00-03:00', fim: '2026-12-05T16:00:00-03:00', responsavel: 'prof.ana' });
+  assert.equal(primeira.status, 201, 'o dado do teste precisa ser criado');
+  const resp = await postJson('/reservas', { sala: 'lab-2', inicio: '2026-12-05T15:00:00-03:00', fim: '2026-12-05T17:00:00-03:00', responsavel: 'prof.bruno' });
+  assert.equal(resp.status, 409);
+  assert.match((await resp.json()).erro, /lab-2/);
+});
+
+test('CA-6: POST /reservas com mais pessoas que a capacidade devolve 400 pela API', async () => {
+  const resp = await postJson('/reservas', { sala: 'lab-1', inicio: '2026-12-06T14:00:00-03:00', fim: '2026-12-06T16:00:00-03:00', responsavel: 'prof.ana', pessoas: 31 });
+  assert.equal(resp.status, 400);
+  assert.match((await resp.json()).erro, /comporta 30/);
+});

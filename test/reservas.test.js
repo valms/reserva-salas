@@ -222,3 +222,28 @@ test('CA-5: reserva longa demais e no passado recebe a mensagem das 4 horas (ord
   assert.equal(r.status, 400);
   assert.match(r.erro, /4 horas/);
 });
+
+// Desafio médio da aula 3 (SPEC-001 CA-6): capacidade da sala. O lab-1 tem capacidade 30.
+test('CA-6: pedido com mais pessoas que a capacidade devolve 400 citando a capacidade', () => {
+  const r = criarReserva([], pedido({ pessoas: 31 }), AGORA);
+  assert.equal(r.status, 400);
+  assert.match(r.erro, /30/);
+});
+
+test('CA-6: pedido com exatamente a capacidade é aceito', () => {
+  assert.equal(criarReserva([], pedido({ pessoas: 30 }), AGORA).status, 201);
+});
+
+test('CA-6: pessoas que não é inteiro maior que zero devolve 400', () => {
+  for (const pessoas of [0, -1, 2.5, 'dez']) {
+    const r = criarReserva([], pedido({ pessoas }), AGORA);
+    assert.equal(r.status, 400, `pessoas ${JSON.stringify(pessoas)}`);
+    assert.match(r.erro, /pessoas/);
+  }
+});
+
+test('CA-6: pedido no passado e com gente demais recebe a mensagem da capacidade (ordem da SPEC-001)', () => {
+  const r = criarReserva([], pedido({ inicio: '2025-01-01T14:00:00-03:00', fim: '2025-01-01T16:00:00-03:00', pessoas: 31 }), AGORA);
+  assert.equal(r.status, 400);
+  assert.match(r.erro, /comporta 30/);
+});
