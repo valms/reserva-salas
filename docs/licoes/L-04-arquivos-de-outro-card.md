@@ -11,4 +11,4 @@
 
 **Sugestão:** o revisor confere que cada arquivo do diff pertence à SPEC ou ao card do PR; quem trabalha em paralelo usa uma worktree por card.
 
-**Virou regra?** sim: item 4 do `.claude/agents/revisor.md` (este commit). Os cards em paralelo da aula 4 usam uma worktree cada.
+**Virou regra?** sim: item 4 do `.claude/agents/revisor.md`. Prática adotada, mas ainda sem portão: na aula 4, cada card em paralelo usou uma worktree.
