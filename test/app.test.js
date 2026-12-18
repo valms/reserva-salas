@@ -128,3 +128,12 @@ test('SPEC-002 CA-8: POST /reservas/:id/cancelar com responsavel secretaria devo
   assert.equal(corpo.id, criada.id);
   assert.equal(corpo.situacao, 'cancelada');
 });
+
+test('SPEC-003 CA-1: reserva criada pela API aparece na agenda do dia dela', async () => {
+  const criar = await postJson('/reservas', { sala: 'auditorio', inicio: '2026-12-10T09:00:00-03:00', fim: '2026-12-10T11:00:00-03:00', responsavel: 'prof.eva' });
+  assert.equal(criar.status, 201, 'o dado do teste precisa ser criado');
+  const { id } = await criar.json();
+  const agenda = await (await fetch(`${base}/agenda?data=2026-12-10`)).json();
+  assert.deepEqual(agenda.find((s) => s.sala === 'auditorio').reservas.map((r) => r.id), [id]);
+  assert.deepEqual(agenda.find((s) => s.sala === 'lab-1').reservas, []);
+});
