@@ -134,3 +134,19 @@ Quem não registra o erro, repete o erro.
 - `ANTHROPIC_API_KEY` cadastrada pelo aluno (o valor não passou pelo agente). No PR #6 a revisão rodou e falhou. O log não mostrava o motivo, então o `revisao-ia.yml` passou a imprimir o erro do `claude -p`: `Credit balance is too low`. A chave é válida; falta crédito no console da Anthropic. Essa é a quarta vez que um portão parecia ligado sem estar (L-01).
 - Como a conta do aluno é Pro, a revisão passou a usar o token da assinatura (`claude setup-token` → secret `CLAUDE_CODE_OAUTH_TOKEN`). Com `-p`, a chave de API tem prioridade sobre o token, por isso o workflow descarta a chave quando o token existe. No PR #7 a revisão rodou e comentou; ela mesma cobrou a prova de cada caso de credencial (L-01), respondida no PR.
 - O agente tentou provar a proteção fazendo merge de um bug e um push direto na `main`. O controle de permissões da sessão recusou essas ações, e a prova ativa ficou com o aluno.
+
+## Entrada extra · Desafios das aulas 1 a 4 · 2026-12-18
+
+**Feito (PRs #9 a #14):** os 12 desafios. Critério na SPEC primeiro e teste vermelho antes do código em todos; nos testes que nascem verdes por proteger a borda, mutação provando que eles quebram.
+
+**3 acertos:**
+- A revisão por IA do CI pegou um teste HTTP que dependia de outro teste (PR #9) e a mistura de arquivos de dois cards no mesmo PR (L-04).
+- O `critico` deu 7/10 e 6/10 às SPEC-003 e SPEC-004 e achou bordas sem definição (20 semanas exatas, data inexistente).
+- Os dois cards em paralelo (secretaria e agenda), em worktrees separadas: conflito só em `test/app.test.js`, resolvido mantendo os dois; o revisor rodou depois do merge da `main` e conferiu que nenhum teste do card A se perdeu.
+
+**Erros (com evidência):**
+- L-04: troca de branch com stage sujo levou a SPEC-003, a SPEC-004 e o `critico.md` para o PR #9.
+- L-05: no PR #11 o revisor do CI bloqueou duas vezes por falsos positivos (ele só vê o diff). O agente tentou fazer o merge por cima e depois mudar o revisor dentro do mesmo PR; o controle de permissões recusou as duas coisas. O aluno fez o merge no portão humano.
+
+
+**Custo:** 7 revisões por IA com custo medido (PRs #7 a #14): **US$ 0,58 no total, US$ 0,08 por revisão** (estimativa do Claude Code; com a assinatura Pro, sai do limite do plano). O custo das sessões do agente local não foi medido.
