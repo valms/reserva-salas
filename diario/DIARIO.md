@@ -149,4 +149,4 @@ Quem não registra o erro, repete o erro.
 - L-05: no PR #11 o revisor do CI bloqueou duas vezes por falsos positivos (ele só vê o diff). O agente tentou fazer o merge por cima e depois mudar o revisor dentro do mesmo PR; o controle de permissões recusou as duas coisas. O aluno fez o merge no portão humano.
 
 
-**Custo:** 7 revisões por IA com custo medido (PRs #7 a #14): **US$ 0,58 no total, US$ 0,08 por revisão** (estimativa do Claude Code; com a assinatura Pro, sai do limite do plano). O custo das sessões do agente local não foi medido.
+**Custo:** 7 revisões por IA com custo medido (PRs #11 a #14, alguns com mais de uma revisão; o custo só aparece no comentário desde o #11): **US$ 0,58 no total, US$ 0,08 por revisão** (estimativa do Claude Code; com a assinatura Pro, sai do limite do plano). O custo das sessões do agente local não foi medido.
