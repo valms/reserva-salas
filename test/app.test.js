@@ -99,3 +99,15 @@ test('CA-6: POST /reservas com mais pessoas que a capacidade devolve 400 pela AP
   assert.equal(resp.status, 400);
   assert.match((await resp.json()).erro, /comporta 30/);
 });
+
+// SPEC-002 CA-8 (desafio da aula 4): a secretaria cancela pela API. Dado no lab-2, em 2026-12-07, para não colidir.
+test('SPEC-002 CA-8: POST /reservas/:id/cancelar com responsavel secretaria devolve 200', async () => {
+  const criar = await postJson('/reservas', { sala: 'lab-2', inicio: '2026-12-07T14:00:00-03:00', fim: '2026-12-07T16:00:00-03:00', responsavel: 'prof.ana' });
+  assert.equal(criar.status, 201, 'o dado do teste precisa ser criado');
+  const criada = await criar.json();
+  const resp = await postJson(`/reservas/${criada.id}/cancelar`, { responsavel: 'secretaria' });
+  assert.equal(resp.status, 200);
+  const corpo = await resp.json();
+  assert.equal(corpo.id, criada.id);
+  assert.equal(corpo.situacao, 'cancelada');
+});
