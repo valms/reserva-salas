@@ -93,3 +93,9 @@ test('CA-2: POST /reservas em horário ocupado devolve 409 pela API', async () =
   assert.equal(resp.status, 409);
   assert.match((await resp.json()).erro, /lab-2/);
 });
+
+test('CA-6: POST /reservas com mais pessoas que a capacidade devolve 400 pela API', async () => {
+  const resp = await postJson('/reservas', { sala: 'lab-1', inicio: '2026-12-06T14:00:00-03:00', fim: '2026-12-06T16:00:00-03:00', responsavel: 'prof.ana', pessoas: 31 });
+  assert.equal(resp.status, 400);
+  assert.match((await resp.json()).erro, /comporta 30/);
+});

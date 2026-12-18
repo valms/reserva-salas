@@ -241,3 +241,9 @@ test('CA-6: pessoas que não é inteiro maior que zero devolve 400', () => {
     assert.match(r.erro, /pessoas/);
   }
 });
+
+test('CA-6: pedido no passado e com gente demais recebe a mensagem da capacidade (ordem da SPEC-001)', () => {
+  const r = criarReserva([], pedido({ inicio: '2025-01-01T14:00:00-03:00', fim: '2025-01-01T16:00:00-03:00', pessoas: 31 }), AGORA);
+  assert.equal(r.status, 400);
+  assert.match(r.erro, /comporta 30/);
+});
