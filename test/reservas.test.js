@@ -216,3 +216,9 @@ test('CA-5: reserva de exatamente 4 horas é aceita', () => {
   const r = criarReserva([], pedido({ inicio: '2026-12-01T14:00:00-03:00', fim: '2026-12-01T18:00:00-03:00' }), AGORA);
   assert.equal(r.status, 201);
 });
+
+test('CA-5: reserva longa demais e no passado recebe a mensagem das 4 horas (ordem da SPEC-001)', () => {
+  const r = criarReserva([], pedido({ inicio: '2025-01-01T08:00:00-03:00', fim: '2025-01-01T13:00:00-03:00' }), AGORA);
+  assert.equal(r.status, 400);
+  assert.match(r.erro, /4 horas/);
+});
