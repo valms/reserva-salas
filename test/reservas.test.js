@@ -178,6 +178,38 @@ test('SPEC-002 CA-1: dona cancela antes de começar e recebe 200 com situacao ca
   assert.equal(reservas[0].situacao, 'ativa');
 });
 
+// SPEC-002 CA-8 (desafio da aula 4): a secretaria cancela reserva de qualquer pessoa, seguindo as demais regras.
+test('SPEC-002 CA-8: secretaria cancela reserva ativa de prof.ana que não começou e recebe 200 com situacao cancelada', () => {
+  const reservas = reservasDaAna();
+  const r = cancelarReserva(reservas, '1', { responsavel: 'secretaria' }, AGORA_SPEC2);
+  assert.equal(r.status, 200);
+  assert.equal(r.reserva.id, 1);
+  assert.equal(r.reserva.responsavel, 'prof.ana');
+  assert.equal(r.reserva.situacao, 'cancelada');
+  assert.equal(reservas[0].situacao, 'ativa');
+});
+
+test('SPEC-002 CA-8: secretaria em reserva já cancelada recebe 409', () => {
+  const cancelada = { ...existente()[0], situacao: 'cancelada' };
+  const r = cancelarReserva([cancelada], '1', { responsavel: 'secretaria' }, AGORA_SPEC2);
+  assert.equal(r.status, 409);
+  assert.match(r.erro, /já está cancelada/);
+});
+
+test('SPEC-002 CA-8: secretaria em reserva já começada (inclusive começando exatamente agora) recebe 409', () => {
+  for (const agora of ['2026-12-01T15:00:00-03:00', '2026-12-01T14:00:00-03:00']) {
+    const r = cancelarReserva(reservasDaAna(), '1', { responsavel: 'secretaria' }, new Date(agora));
+    assert.equal(r.status, 409, `agora ${agora}`);
+    assert.match(r.erro, /já começou/);
+  }
+});
+
+test('SPEC-002 CA-8: só o texto exato secretaria vale (Secretaria recebe 403)', () => {
+  const r = cancelarReserva(reservasDaAna(), '1', { responsavel: 'Secretaria' }, AGORA_SPEC2);
+  assert.equal(r.status, 403);
+  assert.match(r.erro, /secretaria/);
+});
+
 // Desafios da aula 1 (SPEC-001 CA-3 mensagem, CA-4 e CA-5).
 test('CA-3: a mensagem de reserva no passado diz a hora atual e o que fazer', () => {
   const r = criarReserva([], pedido({ inicio: '2025-01-01T14:00:00-03:00', fim: '2025-01-01T16:00:00-03:00' }), AGORA);
