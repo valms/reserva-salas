@@ -1,6 +1,8 @@
 # Revisão automática do PR por IA, com o Claude Code em modo headless (claude -p).
-# Precisa do segredo ANTHROPIC_API_KEY no repositório ou na organização da turma
-# (Settings > Secrets and variables > Actions). Sem a chave, o job só avisa e passa.
+# Credencial (Settings > Secrets and variables > Actions), uma das duas:
+#   CLAUDE_CODE_OAUTH_TOKEN: assinatura Pro/Max, gerado com `claude setup-token` (tem prioridade aqui)
+#   ANTHROPIC_API_KEY: chave do Claude Console, cobrada em créditos
+# Sem nenhuma das duas, o job só avisa e passa.
 # Dica do professor: uma chave só, na organização da disciplina, com limite de gasto no console da Anthropic.
 # Confira a sintaxe atual na documentação do Claude Code: ela evolui.
 name: Revisão por IA
@@ -17,12 +19,13 @@ jobs:
   revisar:
     runs-on: ubuntu-latest
     steps:
-      - name: Confere se há chave
+      - name: Confere se há credencial
         id: chave
         env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          if [ -n "$ANTHROPIC_API_KEY" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "Sem ANTHROPIC_API_KEY: revisão por IA pulada."; fi
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || [ -n "$ANTHROPIC_API_KEY" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "Sem CLAUDE_CODE_OAUTH_TOKEN nem ANTHROPIC_API_KEY: revisão por IA pulada."; fi
 
       - uses: actions/checkout@v4
         if: steps.chave.outputs.ok == 'true'
@@ -37,8 +40,11 @@ jobs:
       - name: Revisa o diff contra as SPECs
         if: steps.chave.outputs.ok == 'true'
         env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
+          # Com -p, a ANTHROPIC_API_KEY ganha do token se as duas existirem: usa a assinatura quando houver token.
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then unset ANTHROPIC_API_KEY; else unset CLAUDE_CODE_OAUTH_TOKEN; fi
           npm install -g @anthropic-ai/claude-code
           git diff "origin/${{ github.base_ref }}...HEAD" > diff.txt
           {
