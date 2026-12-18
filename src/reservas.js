@@ -7,6 +7,9 @@ const CAMPOS_OBRIGATORIOS = ['sala', 'inicio', 'fim', 'responsavel'];
 const DURACAO_MAXIMA_MS = 4 * 60 * 60 * 1000;
 const SECRETARIA = 'secretaria';
 
+// CA-2 (SPEC-002): só a cancelada deixa de valer; reserva sem o campo `situacao` conta como ativa.
+const estaAtiva = (reserva) => reserva.situacao !== 'cancelada';
+
 /**
  * Tenta criar uma reserva.
  * @param {Array} reservas  reservas que já existem
@@ -46,10 +49,8 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
     return { status: 400, erro: `Não é possível reservar no passado: agora são ${hora(agora)}. Escolha um início a partir desse horário.` };
   }
   // CA-2 (SPEC-001): intervalos semiabertos [inicio, fim), por isso horário encostado não conflita.
-  // CA-2 (SPEC-002): reserva cancelada não bloqueia; reserva sem o campo `situacao` continua bloqueando.
   const conflito = reservas.find(
-    (r) =>
-      r.situacao !== 'cancelada' && r.sala === pedido.sala && inicio < new Date(r.fim) && new Date(r.inicio) < fim,
+    (r) => estaAtiva(r) && r.sala === pedido.sala && inicio < new Date(r.fim) && new Date(r.inicio) < fim,
   );
   if (conflito) {
     return {
@@ -101,7 +102,7 @@ export function cancelarReserva(reservas, id, pedido, agora = new Date()) {
     };
   }
 
-  if (reserva.situacao === 'cancelada') {
+  if (!estaAtiva(reserva)) {
     return { status: 409, erro: `A reserva ${reserva.id} já está cancelada. Não é preciso fazer nada; confira em GET /reservas.` };
   }
 
@@ -147,11 +148,11 @@ export function agendaDoDia(reservas, data) {
     return { status: 400, erro: `A data ${data} não existe no calendário. Confira o dia e o mês e envie no formato AAAA-MM-DD.` };
   }
 
-  // Decisão do card B: o dia é [dataT00:00:00-03:00, +24h); sem `situacao` conta como ativa (CA-2: canceladas ficam fora).
+  // Decisão do card B: o dia é [dataT00:00:00-03:00, +24h). CA-2: canceladas ficam fora.
   const comeco = new Date(`${data}T00:00:00-03:00`);
   const fimDoDia = new Date(comeco.getTime() + UM_DIA_MS);
   const doDia = reservas
-    .filter((r) => r.situacao !== 'cancelada')
+    .filter(estaAtiva)
     .filter((r) => comeco <= new Date(r.inicio) && new Date(r.inicio) < fimDoDia)
     .sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
 
