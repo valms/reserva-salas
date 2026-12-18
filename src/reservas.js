@@ -5,6 +5,7 @@ import { SALAS, salaExiste } from './salas.js';
 
 const CAMPOS_OBRIGATORIOS = ['sala', 'inicio', 'fim', 'responsavel'];
 const DURACAO_MAXIMA_MS = 4 * 60 * 60 * 1000;
+const SECRETARIA = 'secretaria';
 
 /**
  * Tenta criar uma reserva.
@@ -92,10 +93,11 @@ export function cancelarReserva(reservas, id, pedido, agora = new Date()) {
   }
 
   // CA-3 (SPEC-002): comparação exata, sem trim nem maiúsculas (prof.ana ≠ Prof.Ana).
-  if (reserva.responsavel !== responsavel) {
+  // CA-8 (SPEC-002): a secretaria (texto exato 'secretaria') cancela de qualquer pessoa e segue os 409 abaixo.
+  if (reserva.responsavel !== responsavel && responsavel !== SECRETARIA) {
     return {
       status: 403,
-      erro: `A reserva ${reserva.id} é de ${reserva.responsavel} e só essa pessoa pode cancelá-la. Peça a ${reserva.responsavel} que faça o cancelamento.`,
+      erro: `A reserva ${reserva.id} é de ${reserva.responsavel} e só essa pessoa ou a secretaria pode cancelá-la. Peça a ${reserva.responsavel} que faça o cancelamento.`,
     };
   }
 
