@@ -1,11 +1,19 @@
-// Regras de reserva de salas (SPEC-001) e de cancelamento (SPEC-002).
-// Funções puras: recebem os dados e devolvem um resultado { status, reserva | erro }.
+// Regras de reserva de salas (SPEC-001), de cancelamento (SPEC-002) e da agenda do dia (SPEC-003).
+// Funções puras: recebem os dados e devolvem { status, erro } ou { status, <dado> } (reserva, reservas ou agenda).
 // Não leem relógio nem banco por conta própria, por isso são fáceis de testar.
 import { SALAS, salaExiste } from './salas.js';
 
 const CAMPOS_OBRIGATORIOS = ['sala', 'inicio', 'fim', 'responsavel'];
 const DURACAO_MAXIMA_MS = 4 * 60 * 60 * 1000;
+const UM_DIA_MS = 24 * 60 * 60 * 1000;
 const SECRETARIA = 'secretaria';
+
+// CA-2 (SPEC-002): só a cancelada deixa de valer; reserva sem o campo `situacao` conta como ativa.
+const estaAtiva = (reserva) => reserva.situacao !== 'cancelada';
+
+// Hora no fuso da faculdade, para as mensagens de erro (ex.: "14:00").
+const hora = (iso) =>
+  new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Fortaleza', hour: '2-digit', minute: '2-digit' });
 
 /**
  * Tenta criar uma reserva.
@@ -46,10 +54,8 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
     return { status: 400, erro: `Não é possível reservar no passado: agora são ${hora(agora)}. Escolha um início a partir desse horário.` };
   }
   // CA-2 (SPEC-001): intervalos semiabertos [inicio, fim), por isso horário encostado não conflita.
-  // CA-2 (SPEC-002): reserva cancelada não bloqueia; reserva sem o campo `situacao` continua bloqueando.
   const conflito = reservas.find(
-    (r) =>
-      r.situacao !== 'cancelada' && r.sala === pedido.sala && inicio < new Date(r.fim) && new Date(r.inicio) < fim,
+    (r) => estaAtiva(r) && r.sala === pedido.sala && inicio < new Date(r.fim) && new Date(r.inicio) < fim,
   );
   if (conflito) {
     return {
@@ -68,9 +74,6 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
   };
   return { status: 201, reserva };
 }
-
-const hora = (iso) =>
-  new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Fortaleza', hour: '2-digit', minute: '2-digit' });
 
 /**
  * Tenta cancelar uma reserva (SPEC-002). Não altera o array: devolve uma cópia com situacao 'cancelada'.
@@ -101,7 +104,7 @@ export function cancelarReserva(reservas, id, pedido, agora = new Date()) {
     };
   }
 
-  if (reserva.situacao === 'cancelada') {
+  if (!estaAtiva(reserva)) {
     return { status: 409, erro: `A reserva ${reserva.id} já está cancelada. Não é preciso fazer nada; confira em GET /reservas.` };
   }
 
@@ -125,8 +128,6 @@ export function listarReservas(reservas, filtro = {}) {
   return { status: 200, reservas: reservas.filter((r) => r.sala === filtro.sala) };
 }
 
-const UM_DIA_MS = 24 * 60 * 60 * 1000;
-
 /**
  * Agenda de um dia por sala (SPEC-003). Data no passado é aceita.
  * @param {Array} reservas  reservas que já existem
@@ -147,11 +148,11 @@ export function agendaDoDia(reservas, data) {
     return { status: 400, erro: `A data ${data} não existe no calendário. Confira o dia e o mês e envie no formato AAAA-MM-DD.` };
   }
 
-  // Decisão do card B: o dia é [dataT00:00:00-03:00, +24h); sem `situacao` conta como ativa (CA-2: canceladas ficam fora).
+  // Decisão do card B: o dia é [dataT00:00:00-03:00, +24h). CA-2: canceladas ficam fora.
   const comeco = new Date(`${data}T00:00:00-03:00`);
   const fimDoDia = new Date(comeco.getTime() + UM_DIA_MS);
   const doDia = reservas
-    .filter((r) => r.situacao !== 'cancelada')
+    .filter(estaAtiva)
     .filter((r) => comeco <= new Date(r.inicio) && new Date(r.inicio) < fimDoDia)
     .sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
 

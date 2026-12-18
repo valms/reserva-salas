@@ -12,30 +12,35 @@ export function criarApp({ agora = () => new Date() } = {}) {
       if (req.method === 'GET' && url.pathname === '/salas') return responder(res, 200, SALAS);
       if (req.method === 'GET' && url.pathname === '/reservas') {
         const resultado = listarReservas(reservas, { sala: url.searchParams.get('sala') });
-        return responder(res, resultado.status, resultado.reservas ?? { erro: resultado.erro });
+        return responderResultado(res, resultado, resultado.reservas);
       }
       if (req.method === 'GET' && url.pathname === '/agenda') {
         const resultado = agendaDoDia(reservas, url.searchParams.get('data'));
-        return responder(res, resultado.status, resultado.agenda ?? { erro: resultado.erro });
+        return responderResultado(res, resultado, resultado.agenda);
       }
       if (req.method === 'POST' && url.pathname === '/reservas') {
         const pedido = await lerJson(req);
         const resultado = criarReserva(reservas, pedido, agora());
         if (resultado.reserva) reservas.push(resultado.reserva);
-        return responder(res, resultado.status, resultado.reserva ?? { erro: resultado.erro });
+        return responderResultado(res, resultado, resultado.reserva);
       }
       const cancelar = url.pathname.match(/^\/reservas\/([^/]+)\/cancelar$/);
       if (req.method === 'POST' && cancelar) {
         const pedido = await lerJson(req);
         const resultado = cancelarReserva(reservas, cancelar[1], pedido, agora());
         if (resultado.reserva) reservas[reservas.findIndex((r) => r.id === resultado.reserva.id)] = resultado.reserva;
-        return responder(res, resultado.status, resultado.reserva ?? { erro: resultado.erro });
+        return responderResultado(res, resultado, resultado.reserva);
       }
       return responder(res, 404, { erro: 'Rota não encontrada' });
     } catch (e) {
       return responder(res, 400, { erro: 'JSON inválido no corpo da requisição' });
     }
   };
+}
+
+// Resultado das funções de reservas.js: { status, <dado> } ou { status, erro }.
+function responderResultado(res, resultado, dado) {
+  return responder(res, resultado.status, dado ?? { erro: resultado.erro });
 }
 
 function responder(res, status, corpo) {
