@@ -124,3 +124,38 @@ export function listarReservas(reservas, filtro = {}) {
   }
   return { status: 200, reservas: reservas.filter((r) => r.sala === filtro.sala) };
 }
+
+const UM_DIA_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Agenda de um dia por sala (SPEC-003). Data no passado é aceita.
+ * @param {Array} reservas  reservas que já existem
+ * @param {string} data     dia no formato AAAA-MM-DD, no fuso -03:00
+ */
+export function agendaDoDia(reservas, data) {
+  // CA-3 (SPEC-003): ausente (null, undefined, '') também cai aqui.
+  if (!data) {
+    return { status: 400, erro: 'Falta a data da agenda. Envie no formato AAAA-MM-DD, por exemplo GET /agenda?data=2026-12-01.' };
+  }
+  if (typeof data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+    return { status: 400, erro: `A data ${data} não está no formato AAAA-MM-DD. Envie, por exemplo, GET /agenda?data=2026-12-01.` };
+  }
+  // CA-4 (SPEC-003): Date.UTC "rola" 30/02 para 02/03, então comparamos ano, mês e dia de volta.
+  const [ano, mes, dia] = data.split('-').map(Number);
+  const utc = new Date(Date.UTC(ano, mes - 1, dia));
+  if (utc.getUTCFullYear() !== ano || utc.getUTCMonth() !== mes - 1 || utc.getUTCDate() !== dia) {
+    return { status: 400, erro: `A data ${data} não existe no calendário. Confira o dia e o mês e envie no formato AAAA-MM-DD.` };
+  }
+
+  // Decisão do card B: o dia é [dataT00:00:00-03:00, +24h); sem `situacao` conta como ativa (CA-2: canceladas ficam fora).
+  const comeco = new Date(`${data}T00:00:00-03:00`);
+  const fimDoDia = new Date(comeco.getTime() + UM_DIA_MS);
+  const doDia = reservas
+    .filter((r) => r.situacao !== 'cancelada')
+    .filter((r) => comeco <= new Date(r.inicio) && new Date(r.inicio) < fimDoDia)
+    .sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+
+  // CA-1 (SPEC-003): salas na ordem de GET /salas, inclusive as sem reserva.
+  const agenda = SALAS.map((s) => ({ sala: s.id, reservas: doDia.filter((r) => r.sala === s.id) }));
+  return { status: 200, agenda };
+}

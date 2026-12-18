@@ -100,6 +100,23 @@ test('CA-6: POST /reservas com mais pessoas que a capacidade devolve 400 pela AP
   assert.match((await resp.json()).erro, /comporta 30/);
 });
 
+// SPEC-003: data 2026-12-09, que nenhum outro teste deste servidor usa.
+test('SPEC-003 CA-1: GET /agenda?data=2026-12-09 devolve 200 com as 3 salas na ordem de GET /salas', async () => {
+  const resp = await fetch(`${base}/agenda?data=2026-12-09`);
+  assert.equal(resp.status, 200);
+  assert.deepEqual(await resp.json(), [
+    { sala: 'lab-1', reservas: [] },
+    { sala: 'lab-2', reservas: [] },
+    { sala: 'auditorio', reservas: [] },
+  ]);
+});
+
+test('SPEC-003 CA-3: GET /agenda sem data devolve 400 citando AAAA-MM-DD', async () => {
+  const resp = await fetch(`${base}/agenda`);
+  assert.equal(resp.status, 400);
+  assert.match((await resp.json()).erro, /AAAA-MM-DD/);
+});
+
 // SPEC-002 CA-8 (desafio da aula 4): a secretaria cancela pela API. Dado no lab-2, em 2026-12-07, para não colidir.
 test('SPEC-002 CA-8: POST /reservas/:id/cancelar com responsavel secretaria devolve 200', async () => {
   const criar = await postJson('/reservas', { sala: 'lab-2', inicio: '2026-12-07T14:00:00-03:00', fim: '2026-12-07T16:00:00-03:00', responsavel: 'prof.ana' });
@@ -110,4 +127,13 @@ test('SPEC-002 CA-8: POST /reservas/:id/cancelar com responsavel secretaria devo
   const corpo = await resp.json();
   assert.equal(corpo.id, criada.id);
   assert.equal(corpo.situacao, 'cancelada');
+});
+
+test('SPEC-003 CA-1: reserva criada pela API aparece na agenda do dia dela', async () => {
+  const criar = await postJson('/reservas', { sala: 'auditorio', inicio: '2026-12-10T09:00:00-03:00', fim: '2026-12-10T11:00:00-03:00', responsavel: 'prof.eva' });
+  assert.equal(criar.status, 201, 'o dado do teste precisa ser criado');
+  const { id } = await criar.json();
+  const agenda = await (await fetch(`${base}/agenda?data=2026-12-10`)).json();
+  assert.deepEqual(agenda.find((s) => s.sala === 'auditorio').reservas.map((r) => r.id), [id]);
+  assert.deepEqual(agenda.find((s) => s.sala === 'lab-1').reservas, []);
 });

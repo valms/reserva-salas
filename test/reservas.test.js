@@ -1,7 +1,7 @@
 // Testes das regras de reserva. Cada teste cita o critério de aceite (CA) da SPEC que ele prova.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { criarReserva, cancelarReserva, listarReservas } from '../src/reservas.js';
+import { criarReserva, cancelarReserva, listarReservas, agendaDoDia } from '../src/reservas.js';
 
 const AGORA = new Date('2026-12-01T08:00:00-03:00');
 const pedido = (extra = {}) => ({
@@ -278,4 +278,82 @@ test('CA-6: pedido no passado e com gente demais recebe a mensagem da capacidade
   const r = criarReserva([], pedido({ inicio: '2025-01-01T14:00:00-03:00', fim: '2025-01-01T16:00:00-03:00', pessoas: 31 }), AGORA);
   assert.equal(r.status, 400);
   assert.match(r.erro, /comporta 30/);
+});
+
+// SPEC-003: agenda do dia. Reservas montadas à mão, no formato de GET /reservas.
+const reservaDe = (id, sala, inicio, fim, extra = {}) => ({
+  id,
+  sala,
+  inicio: new Date(inicio).toISOString(),
+  fim: new Date(fim).toISOString(),
+  responsavel: 'prof.ana',
+  situacao: 'ativa',
+  ...extra,
+});
+
+test('SPEC-003 CA-1: agenda traz as salas na ordem de GET /salas e as reservas ordenadas por inicio', () => {
+  // Dado
+  const r16 = reservaDe(1, 'lab-1', '2026-12-01T16:00:00-03:00', '2026-12-01T18:00:00-03:00');
+  const r14 = reservaDe(2, 'lab-1', '2026-12-01T14:00:00-03:00', '2026-12-01T15:00:00-03:00');
+  const r9 = reservaDe(3, 'auditorio', '2026-12-01T09:00:00-03:00', '2026-12-01T11:00:00-03:00');
+  // Quando
+  const r = agendaDoDia([r16, r14, r9], '2026-12-01');
+  // Então
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.agenda, [
+    { sala: 'lab-1', reservas: [r14, r16] },
+    { sala: 'lab-2', reservas: [] },
+    { sala: 'auditorio', reservas: [r9] },
+  ]);
+});
+
+test('SPEC-003 CA-1: reserva às 22h de 01/12 (-03:00) entra no dia 01/12 e não no 02/12', () => {
+  // Dado: 22h de 01/12 em -03:00 já é 02/12 em UTC.
+  const r22 = reservaDe(1, 'lab-2', '2026-12-01T22:00:00-03:00', '2026-12-01T23:00:00-03:00');
+  // Quando / Então
+  assert.deepEqual(agendaDoDia([r22], '2026-12-01').agenda[1], { sala: 'lab-2', reservas: [r22] });
+  assert.deepEqual(agendaDoDia([r22], '2026-12-02').agenda[1], { sala: 'lab-2', reservas: [] });
+});
+
+test('SPEC-003 CA-1: reserva de 02/12 não aparece na agenda de 01/12; reserva sem situacao conta como ativa', () => {
+  // Dado
+  const r02 = reservaDe(1, 'lab-1', '2026-12-02T00:00:00-03:00', '2026-12-02T01:00:00-03:00');
+  const semSituacao = reservaDe(2, 'lab-1', '2026-12-01T10:00:00-03:00', '2026-12-01T11:00:00-03:00');
+  delete semSituacao.situacao;
+  // Quando
+  const r = agendaDoDia([r02, semSituacao], '2026-12-01');
+  // Então
+  assert.deepEqual(r.agenda[0], { sala: 'lab-1', reservas: [semSituacao] });
+});
+
+test('SPEC-003 CA-2: reserva cancelada no dia não aparece na agenda', () => {
+  // Dado
+  const ativa = reservaDe(1, 'lab-1', '2026-12-01T14:00:00-03:00', '2026-12-01T16:00:00-03:00');
+  const cancelada = reservaDe(2, 'lab-1', '2026-12-01T09:00:00-03:00', '2026-12-01T10:00:00-03:00', { situacao: 'cancelada' });
+  // Quando
+  const r = agendaDoDia([ativa, cancelada], '2026-12-01');
+  // Então
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.agenda[0], { sala: 'lab-1', reservas: [ativa] });
+});
+
+test('SPEC-003 CA-3: data ausente ou fora do formato devolve 400 citando AAAA-MM-DD', () => {
+  for (const data of [null, undefined, '', '01/12/2026']) {
+    const r = agendaDoDia([], data);
+    assert.equal(r.status, 400, `data=${JSON.stringify(data)}`);
+    assert.match(r.erro, /AAAA-MM-DD/);
+  }
+});
+
+test('SPEC-003 CA-4: data que não existe (2026-02-30) devolve 400 dizendo que ela não existe', () => {
+  const r = agendaDoDia([], '2026-02-30');
+  assert.equal(r.status, 400);
+  assert.match(r.erro, /2026-02-30/);
+  assert.match(r.erro, /não existe/);
+});
+
+test('SPEC-003 CA-4: 29/02 de ano bissexto (2028-02-29) é aceito', () => {
+  const r = agendaDoDia([], '2028-02-29');
+  assert.equal(r.status, 200);
+  assert.equal(r.agenda.length, 3);
 });
