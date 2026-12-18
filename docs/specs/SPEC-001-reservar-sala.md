@@ -26,6 +26,7 @@ Professores (fazem a reserva) e secretaria (consulta a agenda). Cerca de 80 prof
 Cancelamento (SPEC-002), reserva recorrente, aprovação, notificação por e-mail, login.
 
 ## Riscos e perguntas
+- Ordem das verificações ao criar: campos (400) → sala (404) → datas válidas e fim depois do início (400) → mais de 4 h (400) → passado (400) → conflito (409).
 - Duração máxima: por que 4 horas? (Decidido: um turno de aula; 4 h exatas cabem, porque o limite é "mais de 4 h".)
 - Fuso horário: todas as datas em ISO 8601 com fuso (ex.: `-03:00`).
 - Reserva que começa agora, neste minuto, é passado? (Decidido: só é passado se `inicio < agora`.)
