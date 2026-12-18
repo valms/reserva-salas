@@ -45,7 +45,7 @@ jobs:
             echo "=== INSTRUÇÕES DO REVISOR ==="; cat .claude/agents/revisor.md
             echo "=== SPECS ==="; cat docs/specs/SPEC-*.md
             echo "=== DIFF DO PR ==="; cat diff.txt
-          } | claude -p "Você é o revisor descrito nas instruções acima. Revise o DIFF DO PR contra as SPECS. Você não pode rodar comandos: julgue pelo diff. Responda em português, em Markdown, no formato pedido." > revisao.md
+          } | claude -p "Você é o revisor descrito nas instruções acima. Revise o DIFF DO PR contra as SPECS. Você não pode rodar comandos: julgue pelo diff. Responda em português, em Markdown, no formato pedido." > revisao.md 2>&1 || { echo "claude -p falhou:"; cat revisao.md; exit 1; }
 
       - name: Comenta no PR
         if: steps.chave.outputs.ok == 'true'

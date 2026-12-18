@@ -126,3 +126,10 @@ Quem não registra o erro, repete o erro.
 
 **O que faríamos diferente:**
 - Começar o lab com o aluno confirmando a SPEC, para que o primeiro portão humano seja de uma pessoa de verdade.
+
+## Encerramento · governança · 2026-12-17
+
+- O repositório virou público. Antes disso, o histórico inteiro foi varrido atrás de segredos: nenhum encontrado.
+- Proteção da `main` ligada: o check `testes` é obrigatório, inclusive para administradores. O critério do Lab 3, que estava pendente, foi cumprido.
+- `ANTHROPIC_API_KEY` cadastrada pelo aluno (o valor não passou pelo agente). No PR #6 a revisão rodou e falhou. O log não mostrava o motivo, então o `revisao-ia.yml` passou a imprimir o erro do `claude -p`: `Credit balance is too low`. A chave é válida; falta crédito no console da Anthropic. Essa é a quarta vez que um portão parecia ligado sem estar (L-01).
+- O agente tentou provar a proteção fazendo merge de um bug e um push direto na `main`. O controle de permissões da sessão recusou essas ações, e a prova ativa ficou com o aluno.
