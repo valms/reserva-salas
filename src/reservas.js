@@ -1,5 +1,5 @@
 // Regras de reserva de salas (SPEC-001), de cancelamento (SPEC-002) e da agenda do dia (SPEC-003).
-// Funções puras: recebem os dados e devolvem um resultado { status, reserva | erro }.
+// Funções puras: recebem os dados e devolvem { status, erro } ou { status, <dado> } (reserva, reservas ou agenda).
 // Não leem relógio nem banco por conta própria, por isso são fáceis de testar.
 import { SALAS, salaExiste } from './salas.js';
 
