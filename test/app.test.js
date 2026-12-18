@@ -99,3 +99,20 @@ test('CA-6: POST /reservas com mais pessoas que a capacidade devolve 400 pela AP
   assert.equal(resp.status, 400);
   assert.match((await resp.json()).erro, /comporta 30/);
 });
+
+// SPEC-003: data 2026-12-09, que nenhum outro teste deste servidor usa.
+test('SPEC-003 CA-1: GET /agenda?data=2026-12-09 devolve 200 com as 3 salas na ordem de GET /salas', async () => {
+  const resp = await fetch(`${base}/agenda?data=2026-12-09`);
+  assert.equal(resp.status, 200);
+  assert.deepEqual(await resp.json(), [
+    { sala: 'lab-1', reservas: [] },
+    { sala: 'lab-2', reservas: [] },
+    { sala: 'auditorio', reservas: [] },
+  ]);
+});
+
+test('SPEC-003 CA-3: GET /agenda sem data devolve 400 citando AAAA-MM-DD', async () => {
+  const resp = await fetch(`${base}/agenda`);
+  assert.equal(resp.status, 400);
+  assert.match((await resp.json()).erro, /AAAA-MM-DD/);
+});

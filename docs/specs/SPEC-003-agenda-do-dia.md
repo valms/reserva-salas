@@ -1,6 +1,6 @@
 # SPEC-003 · Listar a agenda do dia por sala
 
-- **Situação:** revisada pelo `critico` (7/10 → reescrita aplicada; desafio da aula 2; sem implementação)
+- **Situação:** implementada (`agendaDoDia` em `src/reservas.js`, rota `GET /agenda`; testes `SPEC-003 CA-n` em `test/reservas.test.js` e `test/app.test.js`)
 - **Dono:** secretaria
 
 ## Problema
@@ -24,3 +24,5 @@ Agenda da semana ou do mês, horários livres calculados, exportar para calendá
 
 ## Riscos e perguntas
 - Reserva que atravessa a meia-noite aparece nos dois dias? (Hoje não acontece: o limite é 4 h e não há aula de madrugada. Decidir quando acontecer.)
+- Formato de cada sala na resposta? Decidido no plano do card B: `{ sala: <id>, reservas }`, com os objetos de reserva completos (como em `GET /reservas`), ordenados por `inicio`.
+- O que conta como reserva "do dia"? Decidido no plano do card B: `inicio` dentro de `[dataT00:00:00-03:00, +24h)`. Reserva sem `situacao` conta como ativa; canceladas ficam fora. Data no passado é aceita.
