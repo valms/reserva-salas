@@ -64,3 +64,12 @@ test('SPEC-002 CA-4: POST /reservas/abc/cancelar e /reservas/99/cancelar devolve
     assert.match(erro, new RegExp(id)); // a mensagem cita o id, não é o 404 genérico de rota
   }
 });
+
+test('CA-4: GET /reservas?sala=auditorio devolve só as reservas do auditório', async () => {
+  await postJson('/reservas', { sala: 'lab-1', inicio: '2026-12-04T09:00:00-03:00', fim: '2026-12-04T10:00:00-03:00', responsavel: 'prof.carla' });
+  const resp = await fetch(`${base}/reservas?sala=auditorio`);
+  assert.equal(resp.status, 200);
+  const lista = await resp.json();
+  assert.ok(lista.length >= 1);
+  assert.ok(lista.every((r) => r.sala === 'auditorio'));
+});
