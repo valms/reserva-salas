@@ -1,14 +1,19 @@
-// Regras de reserva de salas (SPEC-001) e de cancelamento (SPEC-002).
+// Regras de reserva de salas (SPEC-001), de cancelamento (SPEC-002) e da agenda do dia (SPEC-003).
 // Funções puras: recebem os dados e devolvem um resultado { status, reserva | erro }.
 // Não leem relógio nem banco por conta própria, por isso são fáceis de testar.
 import { SALAS, salaExiste } from './salas.js';
 
 const CAMPOS_OBRIGATORIOS = ['sala', 'inicio', 'fim', 'responsavel'];
 const DURACAO_MAXIMA_MS = 4 * 60 * 60 * 1000;
+const UM_DIA_MS = 24 * 60 * 60 * 1000;
 const SECRETARIA = 'secretaria';
 
 // CA-2 (SPEC-002): só a cancelada deixa de valer; reserva sem o campo `situacao` conta como ativa.
 const estaAtiva = (reserva) => reserva.situacao !== 'cancelada';
+
+// Hora no fuso da faculdade, para as mensagens de erro (ex.: "14:00").
+const hora = (iso) =>
+  new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Fortaleza', hour: '2-digit', minute: '2-digit' });
 
 /**
  * Tenta criar uma reserva.
@@ -70,9 +75,6 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
   return { status: 201, reserva };
 }
 
-const hora = (iso) =>
-  new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Fortaleza', hour: '2-digit', minute: '2-digit' });
-
 /**
  * Tenta cancelar uma reserva (SPEC-002). Não altera o array: devolve uma cópia com situacao 'cancelada'.
  * Ordem das verificações: 400 → 404 → 403 → 409 (já cancelada) → 409 (já começou).
@@ -125,8 +127,6 @@ export function listarReservas(reservas, filtro = {}) {
   }
   return { status: 200, reservas: reservas.filter((r) => r.sala === filtro.sala) };
 }
-
-const UM_DIA_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Agenda de um dia por sala (SPEC-003). Data no passado é aceita.
